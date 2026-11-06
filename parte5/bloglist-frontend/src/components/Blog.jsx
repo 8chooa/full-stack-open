@@ -17,12 +17,12 @@ const Blog = ({ blog, increaseLikes, deleteBlog, currentUserId }) => {
   }
 
   return (
-    <div style={blogStyle}>
+    <div id='base-view' style={blogStyle}>
       <div>
         {blog.title} {viewDetails ? '' : blog.author}
         <button onClick={toggleView}>{viewDetails ? 'hide' : 'view'}</button>
       </div>
-      <div style={showView}>
+      <div id='change-view' style={showView}>
         {blog.url} <br/>
         {blog.likes} <button onClick={() => increaseLikes(blog.id)}>like</button> <br/>
         {blog.author} <br/>
