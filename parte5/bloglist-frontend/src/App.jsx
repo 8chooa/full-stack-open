@@ -5,11 +5,13 @@ import blogService from './services/blogs'
 import loginService from './services/login'
 import BlogForm from './components/BlogForm'
 import Togglabel from './components/Togglabel'
+import userService from './services/users'
+import BlogList from './components/BlogList'
+
+import { Routes, Route, Link, useNavigate, useMatch } from 'react-router-dom'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
 
   const [notification, setNotification] = useState({
@@ -18,30 +20,49 @@ const App = () => {
     styles: {},
   })
 
+  const navigate = useNavigate()
+
+  const match = useMatch('/blogs/:id')
+  const blog = match ? blogs.find(b => b.id === match.params.id) : null
   useEffect(() => {
     blogService.getAll().then(blogs =>
-      setBlogs( blogs )
+      setBlogs(blogs)
     )
   }, [])
 
   useEffect(() => {
     const userStorage = localStorage.getItem('loggedUser')
+
     if (userStorage) {
-      const user = JSON.parse(userStorage)
-      setUser(user)
-      blogService.setToken(user.token)
+
+      userService.getUsers().then((users) => {
+        const idUserStorage = JSON.parse(userStorage).id
+        const objToArr = Object.values(users)
+        const isInDb = objToArr.some((elem) => elem.id === idUserStorage)
+
+        if (!isInDb) {
+          localStorage.removeItem('loggedUser')
+        } else {
+          const user = JSON.parse(userStorage)
+
+          setUser(user)
+          blogService.setToken(user.token)
+        }
+
+      })
+      
     }
   }, [])
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = async (event, data) => {
     event.preventDefault()
     try {
-      const user = await loginService.login({ username, password })
+      const user = await loginService.login(data)
       localStorage.setItem('loggedUser', JSON.stringify(user))
       blogService.setToken(user.token)
       setUser(user)
-      setUsername('')
-      setPassword('')
+      navigate('/')
+      return true
     } catch {
       setNotification({
         message: 'username or password wrong',
@@ -57,6 +78,7 @@ const App = () => {
   const handleLogout = () => {
     localStorage.removeItem('loggedUser')
     setUser(null)
+    navigate('/')
   }
 
   const handleSubmitBlog = (blogData) => {
@@ -72,6 +94,7 @@ const App = () => {
         setTimeout(() => {
           setNotification({ message: '', type: '', styles: {} })
         }, 3000)
+        navigate('/')
       }).catch((err) => {
         console.log(err)
         setNotification({
@@ -92,6 +115,10 @@ const App = () => {
   )
 
   const increaseLikes = (id) => {
+    if (!user) {
+      return
+    }
+
     const blogToUpdate = blogs.find(blog => blog.id === id)
     const bodyBlog = {
       title: blogToUpdate.title,
@@ -116,39 +143,50 @@ const App = () => {
         .deleteBlog(id)
         .then(() => {
           setBlogs(blogs.filter(blog => blog.id !== id ))
+          navigate('/')
           setNotification({ message: `blog ${blogToDelete.title} removed!`, type: 'success', styles: { background: '#73ca8c', padding: '5px', border: '1px solid green', color: 'green' } })
           setTimeout(() => setNotification({ message: '', type: '', styles: {} }), 3000)
         })
         .catch((err) => {
           console.log(err)
-          setNotification({ message: `error can't remove blog: ${err.response.data.error}`, type: 'error', styles: { background: '#f09f9f', padding: '5px', border: '2px solid red', borderColor: 'red', color: 'red' } })
-          setTimeout(() => setNotification(''), 3000)
+          setNotification({ message: `error can't remove blog: ${err?.response?.data?.error}`, type: 'error', styles: { background: '#f09f9f', padding: '5px', border: '2px solid red', borderColor: 'red', color: 'red' } })
+          setTimeout(() => setNotification({ message: '', type: '', styles: {} }), 3000)
         })
     }
   }
 
+  const space = {
+    padding: 5
+  }
+
   return (
     <div>
-      {!user && (
-        <LoginForm username={username} setUsername={setUsername} password={password} setPassword={setPassword} handleSubmit={handleSubmit} notification={notification}/>
-      )}
+      <nav>
+        <Link style={space} to='/'>blogs</Link>
+        {user && (
+          <Link style={space} to='/create'>new blog</Link>
+        )}
+        {user ? (
+          <button onClick={handleLogout}>logout</button>
+        ) : (
+          <Link style={space} to='/login'>login</Link>
+        )}
+      </nav>
 
-      {user && (
-        <div>
-          <h2>blogs</h2>
-          {notification.message === '' ? null : (
-            <div style={notification.styles}>{notification.message}</div>
-          )}
-          <div style={{ marginBottom: '10px' }}>
-            {user.name} logged in {' '}
-            <button onClick={handleLogout}>logout</button>
-          </div>
-          {blogForm()}
-          {sortedBlogs.map(blog =>
-            <Blog key={blog.id} blog={blog} increaseLikes={increaseLikes} deleteBlog={deleteBlog} currentUserId={user.id} />
-          )}
-        </div>
-      )}
+      <Routes>
+        <Route path='/' element={
+          <BlogList blogs={sortedBlogs} increaseLikes={increaseLikes} deleteBlog={deleteBlog} currentUserId={user ? user.id : null} />
+        } />
+        <Route path='/login' element={
+          <LoginForm handleSubmit={handleSubmit} notification={notification}/>
+        }/>
+        <Route path='/blogs/:id' element={
+          <Blog blog={blog} increaseLikes={increaseLikes} deleteBlog={deleteBlog} currentUserId={user?.id}/>
+        } />
+        <Route path='/create' element={
+          <BlogForm createBlog={handleSubmitBlog}/>
+        }/>
+      </Routes>
     </div>
   )
 }

@@ -22,7 +22,11 @@ const create = (newBlog) => {
 }
 
 const update = (id, blog) => {
-  const request = axios.put(`${baseURL}/${id}`, blog)
+  const config = {
+    headers: { Authorization: token }
+  }
+
+  const request = axios.put(`${baseURL}/${id}`, blog, config)
   return request.then(response => response.data)
 }
 
