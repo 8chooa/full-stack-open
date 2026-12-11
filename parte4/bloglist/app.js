@@ -10,6 +10,7 @@ const middleware = require('./utils/middleware');
 const usersRouter = require('./controllers/users');
 const loginRouter = require('./controllers/login');
 
+
 logger.info('connecting to ', config.MONGO_URL);
 
 mongoose.connect(config.MONGO_URL).then(() => {
@@ -27,6 +28,11 @@ app.use(middleware.userExtractor);
 app.use('/api/login', loginRouter);
 app.use('/api/users', usersRouter);
 app.use('/api/blogs', blogsRouter);
+
+if (process.env.NODE_ENV === 'test') {
+    const testingRouter = require("./controllers/testing");
+    app.use('/api/testing', testingRouter)
+}
 
 app.use(middleware.unknowEndpoint);
 

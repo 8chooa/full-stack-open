@@ -9,7 +9,6 @@ usersRouter.post('/', async (request, response) => {
 
   if (password === undefined || password.length < 3) {
     return response.status(400).json({ error: 'password format error' });
-
   }
 
   const salt = 10

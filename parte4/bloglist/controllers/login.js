@@ -8,6 +8,7 @@ loginRouter.post('/', async (request, response) => {
   
   const user = await User.findOne({ username });
   const correctPassword = user === null ? false : await bcrypt.compare(password, user.passwordHash);
+  //⬆️ evaluamos con null pq si un documento no existe mongoose devuelve null.
   
   if (!(correctPassword && user)) {
     return response.status(401).json({ error: 'invalid username or password' });
@@ -19,8 +20,8 @@ loginRouter.post('/', async (request, response) => {
   };
 
   const token = jwt.sign(userForToken, process.env.SECRET);
-
-  response.status(200).json({ token, username: user.username, name: user.name });
+  
+  response.status(200).json({ token, username: user.username, name: user.name, id: user.id });
 });
 
 module.exports = loginRouter;
