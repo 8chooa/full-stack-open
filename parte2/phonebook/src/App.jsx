@@ -101,7 +101,7 @@ const App = () => {
                     setNewName('')
                     setNewNumber('')
                 }).catch(error => {
-                    setErrorMessage(`Information of ${findPerson.name} has already removed from server`)
+                    setErrorMessage(error.response.data.error)
                     setTimeout(() => setErrorMessage(null), 5000)
                 })
             } 
@@ -113,6 +113,10 @@ const App = () => {
                 setTimeout(() => setMessage(null), 5000)
                 setNewName('')
                 setNewNumber('')
+            }).catch(error => {
+                console.log(error.response.data.error)
+                setErrorMessage(error.response.data.error)
+                setTimeout(() => setErrorMessage(null), 5000)
             })
         }
     }
