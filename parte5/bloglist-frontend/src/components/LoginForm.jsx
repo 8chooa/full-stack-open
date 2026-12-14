@@ -1,6 +1,8 @@
 import { useState } from 'react'
 
-const LoginForm = ({ handleSubmit, notification }) => {
+import { TextField, Button, Stack } from '@mui/material'
+
+const LoginForm = ({ handleSubmit }) => {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
 
@@ -11,24 +13,21 @@ const LoginForm = ({ handleSubmit, notification }) => {
     }
   }
 
+  const space = {
+    marginTop: 10
+  }
+
   return (
     <div>
-      <h2>log in to application</h2>
-      {notification.message !== '' && ( <div style={notification.styles}>{notification.message}</div> )}
+      <h2>Log in to application</h2>
       <form onSubmit={handleLoginSubmit}>
         <div>
-          <label>
-            username
-            <input required type="text" value={username} onChange={({ target }) => setUsername(target.value)} />
-          </label>
+          <TextField variant='standard' label='username' type="text" value={username} onChange={({ target }) => setUsername(target.value)} />
         </div>
         <div>
-          <label>
-            password
-            <input required type="password" value={password} onChange={({ target }) => setPassword(target.value)} />
-          </label>
+          <TextField variant='standard' label='password' type="password" value={password} onChange={({ target }) => setPassword(target.value)} />
         </div>
-        <button type="submit">login</button>
+        <Button style={space} variant='contained' type="submit">login</Button>
       </form>
     </div>
   )

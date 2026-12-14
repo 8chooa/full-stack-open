@@ -1,5 +1,7 @@
 import { useState } from 'react'
 
+import { TextField, Button } from '@mui/material'
+
 const BlogForm = ({ createBlog }) => {
   const [blogData, setBlogData] = useState({
     title: '',
@@ -17,29 +19,24 @@ const BlogForm = ({ createBlog }) => {
     })
   }
 
+  const style = {
+    width: 400
+  }
+
   return (
     <div>
       <h2>create new</h2>
       <form onSubmit={handleSubmitBlog}>
         <div>
-          <label>
-            title
-            <input type="text" value={blogData.title} onChange={(event) => setBlogData({ ...blogData, title: event.target.value })} required/>
-          </label>
+          <TextField sx={style} size='small' margin='dense' label='title' type="text" value={blogData.title} onChange={(event) => setBlogData({ ...blogData, title: event.target.value })} required/>
         </div>
         <div>
-          <label>
-            author
-            <input type="text" value={blogData.author} onChange={(event) => setBlogData({ ...blogData, author: event.target.value })}/>
-          </label>
+          <TextField sx={style} size='small' margin='dense' label='author' type="text" value={blogData.author} onChange={(event) => setBlogData({ ...blogData, author: event.target.value })}/>
         </div>
         <div>
-          <label>
-            url
-            <input type="text" value={blogData.url} onChange={(event) => setBlogData({ ...blogData, url: event.target.value })} required/>
-          </label>
+          <TextField sx={style} size='small' margin='dense' label='url' type="text" value={blogData.url} onChange={(event) => setBlogData({ ...blogData, url: event.target.value })} required/>
         </div>
-        <button type="submit">create</button>
+        <Button sx={{ marginTop: 1 }} variant='contained' type="submit">create</Button >
       </form>
     </div>
   )

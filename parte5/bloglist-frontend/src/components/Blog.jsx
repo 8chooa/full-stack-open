@@ -1,5 +1,7 @@
 import { useState } from 'react'
 
+import { Card, CardActions, Button, CardContent, Typography } from '@mui/material'
+
 const Blog = ({ blog, increaseLikes, deleteBlog, currentUserId }) => {
   const [viewDetails, setViewDetails] = useState(false)
 
@@ -23,21 +25,27 @@ const Blog = ({ blog, increaseLikes, deleteBlog, currentUserId }) => {
   }
 
   return (
-    <div id='base-view'>
-      <div>
-        <h2>{blog.author}: {blog.title}</h2>
-      </div>
-      <div id='change-view'>
-        <span>{blog.url}</span> <br />
-        <span>{blog.likes} {currentUserId ? (
-          <button onClick={() => increaseLikes(blog.id)}>like</button>
-        ) : null } </span> <br />
-        <span>Added by {blog.user?.name}</span> <br />
-        {currentUserId !== blog.user.id ? null : (
-          <button onClick={() => deleteBlog(blog.id)}>remove</button>
-        )}
-      </div>
-    </div>
+    <Card id='base-view'>
+      <CardContent>
+        <Typography gutterBottom variant='h5'>{blog.title}</Typography>
+        <Typography variant='body1' sx={{ color: 'text.secondary' }}>by {blog.author}</Typography>
+        <Typography><a href={blog.url}>{blog.url}</a></Typography>  
+        <Typography variant='body2' sx={{ color: 'text.secondary' }}>Added by {blog.user.name}</Typography>
+        <CardActions sx={{ px: 0 }}>
+          <Typography>{blog.likes} likes</Typography>
+          { currentUserId ? (
+            <Button size='small' onClick={() => increaseLikes(blog.id)} variant='outlined'>like</Button>
+          ) : (
+            null
+          )}
+          
+          {currentUserId !== blog.user.id ? null : (
+            <Button size='small' variant='outlined' color='error' onClick={() => deleteBlog(blog.id)}>remove</Button>
+          )}
+        </CardActions>
+        
+      </CardContent>
+    </Card>
   )
 }
 

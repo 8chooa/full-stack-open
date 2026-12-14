@@ -10,15 +10,14 @@ import BlogList from './components/BlogList'
 
 import { Routes, Route, Link, useNavigate, useMatch } from 'react-router-dom'
 
+import { Container, AppBar, Toolbar, Typography, Button } from '@mui/material'
+import Notification from './components/Notification'
+
 const App = () => {
   const [blogs, setBlogs] = useState([])
   const [user, setUser] = useState(null)
 
-  const [notification, setNotification] = useState({
-    message: '',
-    type: '',
-    styles: {},
-  })
+  const [notification, setNotification] = useState(null)
 
   const navigate = useNavigate()
 
@@ -65,12 +64,11 @@ const App = () => {
       return true
     } catch {
       setNotification({
-        message: 'username or password wrong',
+        text: 'username or password wrong',
         type: 'error',
-        styles: { background: '#f09f9f', padding: '5px', border: '2px solid red', borderColor: 'red', color: 'red' }
       })
       setTimeout(() => {
-        setNotification({ message: '', type: '', styles: {} })
+        setNotification(null)
       }, 3000)
     }
   }
@@ -87,12 +85,11 @@ const App = () => {
       .then((returnedBlog) => {
         setBlogs(blogs.concat(returnedBlog))
         setNotification({
-          message: `a new blog ${returnedBlog.title} by ${returnedBlog.author} added`,
+          text: `a new blog ${returnedBlog.title} by ${returnedBlog.author} added`,
           type: 'success',
-          styles: { background: '#73ca8c', padding: '5px', border: '1px solid green', color: 'green' }
         })
         setTimeout(() => {
-          setNotification({ message: '', type: '', styles: {} })
+          setNotification(null)
         }, 3000)
         navigate('/')
       }).catch((err) => {
@@ -100,10 +97,9 @@ const App = () => {
         setNotification({
           message: 'error in to add a blog',
           type: 'error',
-          styles: { background: '#f09f9f', padding: '5px', border: '2px solid red', borderColor: 'red', color: 'red' }
         })
         setTimeout(() => {
-          setNotification({ message: '', type: '', styles: {} })
+          setNotification(null)
         }, 3000)
       })
   }
@@ -144,13 +140,13 @@ const App = () => {
         .then(() => {
           setBlogs(blogs.filter(blog => blog.id !== id ))
           navigate('/')
-          setNotification({ message: `blog ${blogToDelete.title} removed!`, type: 'success', styles: { background: '#73ca8c', padding: '5px', border: '1px solid green', color: 'green' } })
-          setTimeout(() => setNotification({ message: '', type: '', styles: {} }), 3000)
+          setNotification({ text: `blog ${blogToDelete.title} removed!`, type: 'success'})
+          setTimeout(() => setNotification(null), 3000)
         })
         .catch((err) => {
           console.log(err)
-          setNotification({ message: `error can't remove blog: ${err?.response?.data?.error}`, type: 'error', styles: { background: '#f09f9f', padding: '5px', border: '2px solid red', borderColor: 'red', color: 'red' } })
-          setTimeout(() => setNotification({ message: '', type: '', styles: {} }), 3000)
+          setNotification({ text: `error can't remove blog: ${err?.response?.data?.error ?? ''}`, type: 'error' })
+          setTimeout(() => setNotification(null), 3000)
         })
     }
   }
@@ -160,25 +156,37 @@ const App = () => {
   }
 
   return (
-    <div>
-      <nav>
-        <Link style={space} to='/'>blogs</Link>
-        {user && (
-          <Link style={space} to='/create'>new blog</Link>
-        )}
-        {user ? (
-          <button onClick={handleLogout}>logout</button>
-        ) : (
-          <Link style={space} to='/login'>login</Link>
-        )}
-      </nav>
+    <Container>
+      <AppBar sx={{ marginBottom: 2 }} position='static'>
+        <Toolbar>
+          <Typography
+            variant="h6"
+            noWrap
+            component="div"
+            sx={{ flexGrow: 1, display: { xs: 'none', sm: 'block' } }}
+          >Blog app</Typography>
+          <div>
+            <Button style={space} component={Link} to='/' color='inherit'>blogs</Button>
+            {user && (
+              <Button component={Link} to='/create' color='inherit'>new blog</Button>
+            )}
+            {user ? (
+              <Button onClick={handleLogout} color='inherit'>logout</Button>
+            ) : (
+              <Button component={Link} to='/login' color='inherit'>login</Button>
+            )}
+          </div>
+        </Toolbar>
+      </AppBar>
+
+      <Notification notification={notification} handleClose={() => setNotification(null)}/>
 
       <Routes>
         <Route path='/' element={
           <BlogList blogs={sortedBlogs} increaseLikes={increaseLikes} deleteBlog={deleteBlog} currentUserId={user ? user.id : null} />
         } />
         <Route path='/login' element={
-          <LoginForm handleSubmit={handleSubmit} notification={notification}/>
+          <LoginForm handleSubmit={handleSubmit}/>
         }/>
         <Route path='/blogs/:id' element={
           <Blog blog={blog} increaseLikes={increaseLikes} deleteBlog={deleteBlog} currentUserId={user?.id}/>
@@ -187,7 +195,7 @@ const App = () => {
           <BlogForm createBlog={handleSubmitBlog}/>
         }/>
       </Routes>
-    </div>
+    </Container>
   )
 }
 
